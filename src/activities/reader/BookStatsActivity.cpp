@@ -217,6 +217,7 @@ void BookStatsActivity::adjustSelectedDateField(const int delta) {
 
 void BookStatsActivity::onEnter() {
   Activity::onEnter();
+  dailyReadingHistory.load(globalStats);
   requestUpdate();
 }
 
@@ -289,8 +290,11 @@ void BookStatsActivity::loop() {
     } else if (page == Page::ThisDevice) {
       page = Page::PerBook;
       requestUpdate();
-    } else if (page == Page::AllDevices) {
+    } else if (page == Page::ReadingRhythm) {
       page = Page::ThisDevice;
+      requestUpdate();
+    } else if (page == Page::AllDevices) {
+      page = Page::ReadingRhythm;
       requestUpdate();
     }
     return;
@@ -315,7 +319,13 @@ void BookStatsActivity::loop() {
     return;
   }
 
-  if (page == Page::ThisDevice && showAllDevicesStats && moreShortcutPressed) {
+  if (page == Page::ThisDevice && moreShortcutPressed) {
+    page = Page::ReadingRhythm;
+    requestUpdate();
+    return;
+  }
+
+  if (page == Page::ReadingRhythm && showAllDevicesStats && moreShortcutPressed) {
     page = Page::AllDevices;
     requestUpdate();
   }
@@ -336,8 +346,10 @@ void BookStatsActivity::render(RenderLock&&) {
                              estimatedTimeLeftSeconds, true, hasEditableBook(), true);
       break;
     case Page::ThisDevice:
-      renderGlobalStatsPage(renderer, &mappedInput, tr(STR_STATS_THIS_DEVICE_SCREEN), globalStats, true,
-                            showAllDevicesStats);
+      renderGlobalStatsPage(renderer, &mappedInput, tr(STR_STATS_THIS_DEVICE_SCREEN), globalStats, true, true);
+      break;
+    case Page::ReadingRhythm:
+      renderReadingRhythmPage(renderer, &mappedInput, dailyReadingHistory, globalStats, true, showAllDevicesStats);
       break;
     case Page::AllDevices:
       renderGlobalStatsPage(renderer, &mappedInput, tr(STR_STATS_ALL_DEVICES_SCREEN), allDevicesStats, true, false);

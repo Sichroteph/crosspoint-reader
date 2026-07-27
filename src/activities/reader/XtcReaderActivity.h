@@ -13,6 +13,7 @@
 #include <utility>
 
 #include "BookReadingStats.h"
+#include "DailyReadingHistory.h"
 #include "EndOfBookOptions.h"
 #include "GlobalReadingStats.h"
 #include "activities/Activity.h"
@@ -26,6 +27,8 @@ class XtcReaderActivity final : public Activity {
   uint32_t sessionReadingSeconds = 0;
   BookReadingStats stats;
   GlobalReadingStats globalStats;
+  // Fixed 730-byte buffer is owned by the activity and reused for the session.
+  DailyReadingHistory dailyReadingHistory;
   ReadingStatsDateTime sessionStartLocalDateTime;
   bool hasSessionStartLocalDateTime = false;
   bool longPowerPageTurnHandled = false;

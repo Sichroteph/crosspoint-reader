@@ -15,6 +15,8 @@ The main data directory is `.crosspoint` on the SD card. It stores render caches
 .crosspoint/
 ├── global_stats.bin        # All-time reading stats, including total books read
 ├── global_stats.bin.bak    # Backup used if the main global stats file is corrupt
+├── daily_reading.bin       # Rolling 730-day reading-duration history for the heatmap
+├── daily_reading.bin.bak   # Automatic recovery copy for the daily history
 ├── synced_stats/           # Stats snapshots received from other readers
 ├── crossink-settings.json  # CrossInk device settings
 ├── settings.json           # Legacy settings fallback, if present

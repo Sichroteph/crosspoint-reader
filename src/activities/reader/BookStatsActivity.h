@@ -6,16 +6,20 @@
 
 #include "../Activity.h"
 #include "BookReadingStats.h"
+#include "DailyReadingHistory.h"
 #include "GlobalReadingStats.h"
 
 class BookStatsActivity final : public Activity {
-  enum class Page : uint8_t { PerBook, ThisDevice, AllDevices, EditDates };
+  enum class Page : uint8_t { PerBook, ThisDevice, ReadingRhythm, AllDevices, EditDates };
 
   std::string bookTitle;
   std::string bookCachePath;
   BookReadingStats stats;
   GlobalReadingStats globalStats;
   GlobalReadingStats allDevicesStats;
+  // Kept in the heap-allocated activity so rendering never allocates or places
+  // the 730-day history on the task stack.
+  DailyReadingHistory dailyReadingHistory;
   bool showAllDevicesStats = false;
   bool returnToHomeOnExit = false;
   float progressPercent = -1.0f;

@@ -45,6 +45,7 @@ struct GlobalReadingStats {
   static bool resetLocal();
 
   void recordReadingSpan(const ReadingStatsDateTime& localStart, uint32_t seconds);
+  bool hasReadingOnDay(uint32_t dayIndex) const;
   uint16_t currentReadingStreak(const ReadingStatsDate* today) const;
   uint16_t displayLongestReadingStreak() const;
 };

@@ -1787,6 +1787,7 @@ void EpubReaderActivity::onEnter() {
   hasSessionStartLocalDateTime = getCurrentLocalReadingStatsDateTime(sessionStartLocalDateTime);
 
   globalStats = GlobalReadingStats::load();
+  dailyReadingHistory.load(globalStats);
 
   initializeCompletionPromptTrigger();
 
@@ -1829,6 +1830,7 @@ void EpubReaderActivity::onExit() {
       if (hasSessionStartLocalDateTime) {
         stats.recordReadingSpan(sessionStartLocalDateTime, elapsedSecs);
         globalStats.recordReadingSpan(sessionStartLocalDateTime, elapsedSecs);
+        dailyReadingHistory.recordReadingSpan(sessionStartLocalDateTime, elapsedSecs);
       }
       if (elapsedSecs >= 120 && !stats.startDateManual && !stats.startDate.isValid() && hasSessionStartLocalDateTime) {
         stats.startDate = sessionStartLocalDateTime.date;
@@ -1840,6 +1842,7 @@ void EpubReaderActivity::onExit() {
       stats.save(epub->getCachePath());
     }
     globalStats.save();
+    dailyReadingHistory.save();
   }
 
   // Leaving mid-footnote loses the in-RAM return stack on deep sleep; persist the

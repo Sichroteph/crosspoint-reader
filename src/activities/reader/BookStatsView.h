@@ -3,6 +3,7 @@
 #include <string>
 
 #include "BookReadingStats.h"
+#include "DailyReadingHistory.h"
 #include "GlobalReadingStats.h"
 
 class GfxRenderer;
@@ -15,6 +16,10 @@ void renderPerBookStatsPage(GfxRenderer& renderer, const MappedInputManager* map
 
 void renderGlobalStatsPage(GfxRenderer& renderer, const MappedInputManager* mappedInput, const char* screenTitle,
                            const GlobalReadingStats& stats, bool showButtonHints, bool showMoreButton);
+
+void renderReadingRhythmPage(GfxRenderer& renderer, const MappedInputManager* mappedInput,
+                             const DailyReadingHistory& dailyHistory, const GlobalReadingStats& stats,
+                             bool showButtonHints, bool showMoreButton);
 
 void renderNoRtcCombinedStatsPage(GfxRenderer& renderer, const MappedInputManager* mappedInput,
                                   const std::string& bookTitle, const BookReadingStats& bookStats,

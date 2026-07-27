@@ -227,6 +227,33 @@ Binary layout:
 - `[41-68]` `dayOfWeekSeconds[7]` (`uint32_t` LE each)
 - `[69-72]` `estimatedTimeLeftSeconds` (`uint32_t` LE, `0` means unavailable)
 
+## `/.crosspoint/daily_reading.bin`
+
+### Version 1
+
+`daily_reading.bin` stores the local device's rolling reading-duration history
+used by the Reading Rhythm heatmap. It is deliberately separate from
+`global_stats.bin`, so adding daily intensity does not change Nearby Stats Sync
+payloads or the global statistics schema.
+
+The file is 739 bytes:
+
+- `[0-3]` magic ASCII `CRHM`
+- `[4]` version (`1`)
+- `[5-8]` anchor day (`uint32_t` LE, days since 2000-01-01)
+- `[9-738]` 730 daily minute buckets (`uint8_t` each)
+
+Minute bucket index `0` belongs to the anchor day, index `1` to the previous
+day, and so on. Values saturate at 255 minutes because the UI's highest
+intensity begins at 30 minutes. When the anchor advances, older buckets shift
+toward the end and entries beyond 730 days are discarded.
+
+CrossInk writes through `daily_reading.bin.tmp`, rotates the previous primary
+to `daily_reading.bin.bak`, and can recover from that backup. On first use, days
+known only through the older binary read/not-read history are imported as one
+minute; exact duration levels are collected for subsequent EPUB and XTC/XTCH
+sessions.
+
 ## `section.bin`
 
 ### Version 44

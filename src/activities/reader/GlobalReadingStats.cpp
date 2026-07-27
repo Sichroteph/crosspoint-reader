@@ -9,6 +9,8 @@
 #include <limits>
 #include <string>
 
+#include "DailyReadingHistory.h"
+
 namespace {
 enum class StatsLoadResult : uint8_t { Ok, Invalid, NewerFormat };
 
@@ -369,7 +371,12 @@ void GlobalReadingStats::save() const {
   saveToFile(*this, GLOBAL_STATS_PATH, GLOBAL_STATS_BAK_PATH);
 }
 
-bool GlobalReadingStats::resetLocal() { return saveToFile(GlobalReadingStats{}, GLOBAL_STATS_PATH, nullptr); }
+bool GlobalReadingStats::resetLocal() {
+  if (!saveToFile(GlobalReadingStats{}, GLOBAL_STATS_PATH, nullptr)) {
+    return false;
+  }
+  return DailyReadingHistory::reset();
+}
 
 void GlobalReadingStats::recordReadingSpan(const ReadingStatsDateTime& localStart, const uint32_t seconds) {
   recordReadingSpanIntoBuckets(timeOfDaySeconds, dayOfWeekSeconds, localStart, seconds);
@@ -379,6 +386,17 @@ void GlobalReadingStats::recordReadingSpan(const ReadingStatsDateTime& localStar
   if (historyLongest > longestReadingStreak) {
     longestReadingStreak = historyLongest;
   }
+}
+
+bool GlobalReadingStats::hasReadingOnDay(const uint32_t dayIndex) const {
+  if (dayIndex > readingHistoryAnchorDay) {
+    return false;
+  }
+  const uint32_t ageDays = readingHistoryAnchorDay - dayIndex;
+  if (ageDays >= READING_HISTORY_DAYS) {
+    return false;
+  }
+  return (readingHistoryBits[ageDays / 8u] & static_cast<uint8_t>(1u << (ageDays % 8u))) != 0;
 }
 
 uint16_t GlobalReadingStats::currentReadingStreak(const ReadingStatsDate* today) const {

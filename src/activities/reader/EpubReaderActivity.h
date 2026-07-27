@@ -11,6 +11,7 @@
 
 #include "BookReadingStats.h"
 #include "BookmarkStore.h"
+#include "DailyReadingHistory.h"
 #include "EndOfBookOptions.h"
 #include "EpubReaderMenuActivity.h"
 #include "GlobalReadingStats.h"
@@ -83,6 +84,9 @@ class EpubReaderActivity final : public Activity {
   ReaderSettingsSnapshot suspendedBookReaderSettings;
   BookReadingStats stats;
   GlobalReadingStats globalStats;
+  // Fixed 730-byte buffer lives with the heap-allocated reader activity, not on
+  // the small task stack, and is reused for the whole reading session.
+  DailyReadingHistory dailyReadingHistory;
   ReadingStatsDateTime sessionStartLocalDateTime;
   bool hasSessionStartLocalDateTime = false;
   // Signals that the next render should reposition within the newly loaded section

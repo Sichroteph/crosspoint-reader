@@ -71,6 +71,7 @@ void XtcReaderActivity::onEnter() {
 
   stats = BookReadingStats::load(xtc->getCachePath());
   globalStats = GlobalReadingStats::load();
+  dailyReadingHistory.load(globalStats);
   sessionReadingSeconds = 0;
   hasSessionStartLocalDateTime = getCurrentLocalReadingStatsDateTime(sessionStartLocalDateTime);
 
@@ -441,6 +442,7 @@ void XtcReaderActivity::commitReadingStats() {
     if (hasSessionStartLocalDateTime) {
       stats.recordReadingSpan(sessionStartLocalDateTime, elapsedSecs);
       globalStats.recordReadingSpan(sessionStartLocalDateTime, elapsedSecs);
+      dailyReadingHistory.recordReadingSpan(sessionStartLocalDateTime, elapsedSecs);
     }
     if (elapsedSecs >= 120 && !stats.startDateManual && !stats.startDate.isValid() && hasSessionStartLocalDateTime) {
       stats.startDate = sessionStartLocalDateTime.date;
@@ -448,6 +450,7 @@ void XtcReaderActivity::commitReadingStats() {
   }
   stats.save(xtc->getCachePath());
   globalStats.save();
+  dailyReadingHistory.save();
 }
 
 void XtcReaderActivity::resetCurrentBookStatsAfterDelete() {
